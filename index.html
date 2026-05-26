@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>评标价格计算系统 - 区间平均价浮动法</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>评标价格计算系统</h1>
+            <p class="subtitle">区间平均价浮动法 & 简单算术平均值法 & 区间复合一次平均价法</p>
+        </header>
+
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="card">
+                    <h2>投标人管理</h2>
+                    <div class="input-group">
+                        <input type="text" id="bidderName" placeholder="投标人名称" class="input-field">
+                        <input type="number" id="bidderPrice" placeholder="评标价" class="input-field">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="bidderQualified" checked>
+                            <span>合格</span>
+                        </label>
+                        <div class="button-group">
+                            <button onclick="addBidder()" class="btn btn-primary">添加</button>
+                            <button onclick="deleteBidder()" class="btn btn-danger">删除</button>
+                            <button onclick="clearBidders()" class="btn btn-warning">清空</button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table id="bidderTable">
+                            <thead>
+                                <tr>
+                                    <th>投标人名称</th>
+                                    <th>评标价</th>
+                                    <th>是否合格</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="sample-data">
+                        <button onclick="loadSampleData()" class="btn btn-secondary">加载示例数据</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>参数设置</h2>
+                    <div class="method-selector">
+                        <label>
+                            <input type="radio" name="method" value="interval" checked onchange="toggleMethod()">
+                            区间平均价浮动法
+                        </label>
+                        <label>
+                            <input type="radio" name="method" value="simple" onchange="toggleMethod()">
+                            简单算术平均值法
+                        </label>
+                        <label>
+                            <input type="radio" name="method" value="compound" onchange="toggleMethod()">
+                            区间复合一次平均价法
+                        </label>
+                    </div>
+
+                    <div id="intervalParams" class="params-section">
+                        <h3>区间法参数</h3>
+                        <div class="param-grid">
+                            <div class="param-item">
+                                <label>W1 (下限)</label>
+                                <input type="number" id="W1" value="-0.05" step="0.01">
+                            </div>
+                            <div class="param-item">
+                                <label>W2 (上限)</label>
+                                <input type="number" id="W2" value="0.05" step="0.01">
+                            </div>
+                            <div class="param-item">
+                                <label>C (基准价浮动)</label>
+                                <input type="number" id="C" value="0.02" step="0.01">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="simpleParams" class="params-section" style="display: none;">
+                        <h3>简单法参数</h3>
+                        <div class="param-grid">
+                            <div class="param-item">
+                                <label>n1 (高于基准价)</label>
+                                <input type="number" id="n1" value="1.0" step="0.1">
+                            </div>
+                            <div class="param-item">
+                                <label>n2 (低于基准价)</label>
+                                <input type="number" id="n2" value="0.8" step="0.1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="compoundParams" class="params-section" style="display: none;">
+                        <h3>区间复合一次平均价法参数</h3>
+                        <div class="param-grid">
+                            <div class="param-item">
+                                <label>w1 (下限偏差)</label>
+                                <input type="number" id="w1" value="-0.1" step="0.01">
+                            </div>
+                            <div class="param-item">
+                                <label>w2 (上限偏差)</label>
+                                <input type="number" id="w2" value="0.1" step="0.01">
+                            </div>
+                            <div class="param-item">
+                                <label>c (基准价浮动)</label>
+                                <input type="number" id="c" value="0.02" step="0.01">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="common-params">
+                        <h3>通用扣分参数</h3>
+                        <div class="param-grid">
+                            <div class="param-item">
+                                <label>n1 (高于基准价)</label>
+                                <input type="number" id="simple_n1" value="1.0" step="0.1">
+                            </div>
+                            <div class="param-item">
+                                <label>n2 (低于基准价)</label>
+                                <input type="number" id="simple_n2" value="0.8" step="0.1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="calculate()" class="btn btn-success btn-large">开始计算</button>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="card">
+                    <h2>计算结果</h2>
+                    <div class="table-container">
+                        <table id="resultTable">
+                            <thead>
+                                <tr>
+                                    <th>投标人名称</th>
+                                    <th>评标价</th>
+                                    <th>是否有效</th>
+                                    <th>基准价</th>
+                                    <th>价格得分</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div id="summary" class="summary">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>评标价格计算系统 &copy; 2025</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
